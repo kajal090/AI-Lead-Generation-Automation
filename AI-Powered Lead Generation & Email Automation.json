@@ -1,0 +1,313 @@
+
+{
+  "name": "AI-Powered Lead Generation & Email Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-capture",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [0, -80],
+      "id": "e915f16e-844f-434c-8c29-b543d350c9d7",
+      "name": "Lead Capture Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bb91ae9e-49fa-485f-a52d-14e856db840c",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "fbd48aff-d55a-4212-886a-5d6fa61cc2e9",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "009a9203-c6c4-4d13-9d44-971883a77bb5",
+              "name": "company",
+              "value": "={{ $json.body.company }}",
+              "type": "string"
+            },
+            {
+              "id": "4bd654d4-87d7-4187-b463-c160a67f506c",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [224, -80],
+      "id": "120dbac6-a37c-4abb-8769-b1fe8bc89e77",
+      "name": "Normalize Lead Data"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI",
+          "cachedResultUrl": ""
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a lead qualification assistant.\n\nAnalyze the following customer lead and classify it into one of three categories: Hot, Warm, or Cold.\n\nCustomer Name: {{ $json.name }}\nCompany: {{ $json.company }}\nCustomer Message: {{ $json.message }}\n\nClassification rules:\n- Hot: Customer is ready to purchase or start immediately.\n- Warm: Customer is interested but needs more information or time.\n- Cold: Customer has very little interest or no clear requirement.\n\nReturn the result in this exact JSON format:\n\n{\n  \"lead_category\": \"Hot\",\n  \"reason\": \"Short explanation of the classification\"\n}\n\nReturn only valid JSON without markdown."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [448, -80],
+      "id": "a563e308-29dd-4fbc-be62-92c0354ab9b2",
+      "name": "AI Lead Qualification",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const aiText = $json.output[0].content[0].text;\n\nconst result = JSON.parse(aiText);\n\nreturn {\n  json: {\n    lead_category: result.lead_category,\n    reason: result.reason\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [800, -80],
+      "id": "4f312bae-1114-4810-a303-dd8e32b988c0",
+      "name": "Parse AI Response"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Lead Management",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Normalize Lead Data').item.json.name }}",
+            "email": "={{ $('Normalize Lead Data').item.json.email }}",
+            "company": "={{ $('Normalize Lead Data').item.json.company }}",
+            "message": "={{ $('Normalize Lead Data').item.json.message }}",
+            "lead_category": "={{ $json.lead_category }}",
+            "reason": "={{ $json.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_category",
+              "displayName": "lead_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1024, -80],
+      "id": "88056e8b-5810-4649-81d4-78b78a666823",
+      "name": "Save Lead to Google Sheets"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "20dce133-95e9-467c-ad08-3d2741c7aec7",
+              "leftValue": "={{ $('Parse AI Response').item.json.lead_category }}",
+              "rightValue": "=Hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [1248, -80],
+      "id": "28cf6e0f-d7e1-4c69-9c00-353787f3573b",
+      "name": "Check Lead Category"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalize Lead Data').item.json.email }}",
+        "subject": "=Your Business Automation Inquiry –  {{ $json.company }}",
+        "emailType": "text",
+        "message": "=Hi {{ $json.name }},  Thank you for showing interest in our business automation solutions!  We are excited to help {{ $json.company }} streamline its business processes through automation.  Our team will review your requirements and get in touch with you shortly to discuss the next steps.  Thank you for considering us!  Best Regards, Business Automation Team.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [1472, -80],
+      "id": "8bec151a-664e-43dc-87f2-8abebf8d5f08",
+      "name": "Send Hot Lead Email"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lead Capture Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Lead Data": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Qualification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Qualification": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Save Lead to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Lead to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Check Lead Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Lead Category": {
+      "main": [
+        [
+          {
+            "node": "Send Hot Lead Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
