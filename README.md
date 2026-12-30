@@ -35,6 +35,12 @@ The workflow is designed with the following sequence:
 
 Webhook → Edit Fields → OpenAI → Code (JavaScript) → Google Sheets → IF Condition → Gmail
 
+## Workflow Screenshot
+
+The following screenshot shows the n8n workflow structure and connected automation nodes.
+
+![AI Lead Generation Workflow](workflow.png)
+
 ### Workflow Explanation
 
 1. **Webhook:** Receives customer inquiry details such as name, email, company, and message.
