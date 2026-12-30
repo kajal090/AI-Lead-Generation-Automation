@@ -39,7 +39,7 @@ Webhook → Edit Fields → OpenAI → Code (JavaScript) → Google Sheets → I
 
 The following screenshot shows the n8n workflow structure and connected automation nodes.
 
-![AI Lead Generation Workflow](workflow.png)
+![AI Lead Generation Workflow](Workflow.png)
 
 ### Workflow Explanation
 
